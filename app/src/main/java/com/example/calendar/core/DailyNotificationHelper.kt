@@ -117,35 +117,40 @@ object DailyNotificationHelper {
         val shownWeekday = if (primaryType == com.example.calendar.model.CalendarType.IMPERIAL)
             com.example.calendar.model.ancientWeekdayLabel(weekdayName, JalaliCalendar.WEEKDAY_NAMES_PERSIAN) else weekdayName
         val title = if (isFa) "$shownWeekday ${dateText(primaryType)}" else "${dayInfo.dayOfWeekEnglish}, ${dateText(primaryType)}"
-        val secDateStr = listOf(
+        val otherTypes = listOf(
             com.example.calendar.model.CalendarType.SOLAR_HIJRI,
             com.example.calendar.model.CalendarType.IMPERIAL,
             com.example.calendar.model.CalendarType.GREGORIAN,
             com.example.calendar.model.CalendarType.LUNAR_HIJRI
-        )
-            .filter { it != primaryType }
-            .joinToString("  •  ") { dateText(it) }
+        ).filter { it != primaryType }
+        // Collapsed view: one line. Expanded view: one calendar per line (the title is not repeated).
+        val secDateStr = otherTypes.joinToString("  •  ") { dateText(it) }
+        val datesBlock = otherTypes.joinToString("\n") { dateText(it) }
 
-        val holidayEvent = dayInfo.events.firstOrNull { it.isHoliday }?.title
-        val eventTitle = holidayEvent ?: dayInfo.events.firstOrNull()?.title
-        val holidayOrEvent = if (!eventTitle.isNullOrBlank()) {
-            "مناسبت: $eventTitle"
-        } else {
-            if (isFa) "فصل: ${dayInfo.seasonPersian} ${dayInfo.seasonEmoji}" else "Season: ${dayInfo.seasonPersian} ${dayInfo.seasonEmoji}"
-        }
+        val holidayTitles = dayInfo.events.filter { it.isHoliday }.map { it.title }.distinct()
+        val otherLine = if (holidayTitles.isEmpty()) {
+            val ev = dayInfo.events.firstOrNull()?.title
+            if (!ev.isNullOrBlank()) "مناسبت: $ev"
+            else if (isFa) "فصل: ${dayInfo.seasonPersian} ${dayInfo.seasonEmoji}" else "Season: ${dayInfo.seasonPersian} ${dayInfo.seasonEmoji}"
+        } else null
 
-        val bigTextBase = "$title\n$secDateStr\n"
-        val bigText = android.text.SpannableStringBuilder(bigTextBase).apply {
-            val start = length
-            append(holidayOrEvent)
-            if (holidayEvent != null) {
+        val bigText = android.text.SpannableStringBuilder(datesBlock).apply {
+            if (holidayTitles.isNotEmpty()) {
                 val colorLong = context.applicationContext
                     .getSharedPreferences("app_calendar_prefs", Context.MODE_PRIVATE)
                     .getLong("holiday_color_long", 0xFF8B5CF6L)
-                setSpan(
-                    android.text.style.ForegroundColorSpan(colorLong.toInt()),
-                    start, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
+                holidayTitles.forEach { t ->
+                    append("\n")
+                    val start = length
+                    append(if (isFa) "تعطیلی: $t" else "Holiday: $t")
+                    setSpan(
+                        android.text.style.ForegroundColorSpan(colorLong.toInt()),
+                        start, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                }
+            } else {
+                append("\n")
+                append(otherLine)
             }
         }
 
