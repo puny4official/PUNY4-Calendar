@@ -47,7 +47,7 @@ class UserSettings(context: Context) {
     private val _useEnglishDayNumbers = MutableStateFlow(prefs.getBoolean("use_english_day_numbers", true))
     val useEnglishDayNumbers: StateFlow<Boolean> = _useEnglishDayNumbers.asStateFlow()
 
-    private val _frameColorLong = MutableStateFlow(prefs.getLong("frame_color_long", 0xFFFFE08AL))
+    private val _frameColorLong = MutableStateFlow(prefs.getLong("frame_color_long", 0xFF06B6D4L))
     val frameColorLong: StateFlow<Long> = _frameColorLong.asStateFlow()
 
     private val _holidayColorLong = MutableStateFlow(prefs.getLong("holiday_color_long", 0xFF8B5CF6L))

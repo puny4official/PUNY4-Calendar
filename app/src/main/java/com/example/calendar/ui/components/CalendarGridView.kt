@@ -119,7 +119,7 @@ fun CalendarGridView(
     fontScalePercent: Int = 100,
     dayNumberScalePercent: Int = 100,
     holidayColor: Color = Color(0xFF8B5CF6L),
-    frameColor: Color = Color(0xFFFFE08AL),
+    frameColor: Color = Color(0xFF06B6D4L),
     onTodayPositioned: ((LayoutCoordinates) -> Unit)? = null,
     onIndicatorPositioned: ((LayoutCoordinates) -> Unit)? = null,
     onShowTodaySpotlight: (() -> Unit)? = null

@@ -945,12 +945,12 @@ private fun FrameColorCard(userSettings: UserSettings, isFa: Boolean) {
                 )
                 TextButton(
                     onClick = {
-                        userSettings.setFrameColor(0xFFFFE08AL)
-                        hue = 44f; sat = 0.46f
+                        userSettings.setFrameColor(0xFF06B6D4L)
+                        hue = 189f; sat = 0.94f
                     },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                 ) {
-                    Text(if (isFa) "طلایی پیش‌فرض" else "Default gold", fontSize = 12.sp)
+                    Text(if (isFa) "فیروزه‌ای پیش‌فرض" else "Default turquoise", fontSize = 12.sp)
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
