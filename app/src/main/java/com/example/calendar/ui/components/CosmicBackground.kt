@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -56,7 +57,7 @@ fun CosmicBackground(
     val backgroundColor = MaterialTheme.colorScheme.background
     val isDark = backgroundColor.luminance() < 0.5f
     val twinkle = androidx.compose.animation.core.rememberInfiniteTransition(label = "stars")
-    val time by twinkle.animateFloat(
+    val time: Float by twinkle.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
@@ -80,7 +81,8 @@ fun CosmicBackground(
                             val t = time
                             CosmicStars.forEach { star ->
                                 // smooth twinkle: each star pulses at its own speed and phase
-                                val w = (kotlin.math.sin((t * star.speed + star.phase) * 2f * Math.PI.toFloat()) + 1f) / 2f
+                                val angle: Float = (t * star.speed + star.phase) * 6.2831855f
+                                val w: Float = (kotlin.math.sin(angle) + 1f) / 2f
                                 val glow = 0.25f + 0.75f * w * w
                                 val c = Offset(size.width * star.x, size.height * star.y)
                                 val a = (star.alpha * glow).coerceIn(0f, 1f)
