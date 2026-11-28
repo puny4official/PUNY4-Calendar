@@ -62,6 +62,12 @@ class UpdateWorker(private val ctx: Context, params: WorkerParameters) : Worker(
                 .build()
             WorkManager.getInstance(context.applicationContext)
                 .enqueueUniquePeriodicWork("puny4_update_check", ExistingPeriodicWorkPolicy.UPDATE, req)
+            // Also check right away each time the app starts, so users don't wait for the next periodic run
+            val now = androidx.work.OneTimeWorkRequestBuilder<UpdateWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build()
+            WorkManager.getInstance(context.applicationContext)
+                .enqueueUniqueWork("puny4_update_check_now", androidx.work.ExistingWorkPolicy.REPLACE, now)
         }
     }
 }
