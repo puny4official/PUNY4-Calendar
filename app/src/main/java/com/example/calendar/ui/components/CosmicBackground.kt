@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -18,7 +19,10 @@ private data class CosmicStar(
     val x: Float,
     val y: Float,
     val radius: Float,
-    val alpha: Float
+    val alpha: Float,
+    val phase: Float,
+    val speed: Int,
+    val tint: Color
 )
 
 private val CosmicStars = List(90) {
@@ -28,7 +32,14 @@ private val CosmicStars = List(90) {
         x = random.nextFloat(),
         y = random.nextFloat(),
         radius = 0.55f + random.nextFloat() * 1.45f,
-        alpha = 0.18f + random.nextFloat() * 0.62f
+        alpha = 0.30f + random.nextFloat() * 0.65f,
+        phase = random.nextFloat(),
+        speed = 1 + random.nextInt(3),
+        tint = when (random.nextInt(5)) {
+            0 -> Color(0xFFBFD7FF) // cool blue-white
+            1 -> Color(0xFFFFE9B8) // warm
+            else -> Color.White
+        }
     )
 }
 
@@ -44,6 +55,15 @@ fun CosmicBackground(
 ) {
     val backgroundColor = MaterialTheme.colorScheme.background
     val isDark = backgroundColor.luminance() < 0.5f
+    val twinkle = androidx.compose.animation.core.rememberInfiniteTransition(label = "stars")
+    val time by twinkle.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(7000, easing = androidx.compose.animation.core.LinearEasing)
+        ),
+        label = "starTime"
+    )
 
     Box(
         modifier = modifier
@@ -57,12 +77,28 @@ fun CosmicBackground(
                     .graphicsLayer()
                     .drawWithCache {
                         onDrawBehind {
+                            val t = time
                             CosmicStars.forEach { star ->
+                                // smooth twinkle: each star pulses at its own speed and phase
+                                val w = (kotlin.math.sin((t * star.speed + star.phase) * 2f * Math.PI.toFloat()) + 1f) / 2f
+                                val glow = 0.25f + 0.75f * w * w
+                                val c = Offset(size.width * star.x, size.height * star.y)
+                                val a = (star.alpha * glow).coerceIn(0f, 1f)
+                                // soft halo
                                 drawCircle(
-                                    color = Color.White.copy(alpha = star.alpha),
-                                    radius = star.radius,
-                                    center = Offset(size.width * star.x, size.height * star.y)
+                                    color = star.tint.copy(alpha = a * 0.22f),
+                                    radius = star.radius * (2.6f + 1.6f * w),
+                                    center = c
                                 )
+                                // bright core
+                                drawCircle(color = star.tint.copy(alpha = a), radius = star.radius * (0.85f + 0.35f * w), center = c)
+                                // sparkle cross on the bigger stars at their peak
+                                if (star.radius > 1.5f && w > 0.55f) {
+                                    val len = star.radius * (3.5f + 5f * w)
+                                    val ca = a * 0.55f
+                                    drawLine(star.tint.copy(alpha = ca), Offset(c.x - len, c.y), Offset(c.x + len, c.y), strokeWidth = 0.9f)
+                                    drawLine(star.tint.copy(alpha = ca), Offset(c.x, c.y - len), Offset(c.x, c.y + len), strokeWidth = 0.9f)
+                                }
                             }
                         }
                     }
