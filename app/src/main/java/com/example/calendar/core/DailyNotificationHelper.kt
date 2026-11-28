@@ -128,29 +128,30 @@ object DailyNotificationHelper {
         val datesBlock = otherTypes.joinToString("\n") { dateText(it) }
 
         val holidayTitles = dayInfo.events.filter { it.isHoliday }.map { it.title }.distinct()
-        val otherLine = if (holidayTitles.isEmpty()) {
-            val ev = dayInfo.events.firstOrNull()?.title
-            if (!ev.isNullOrBlank()) "مناسبت: $ev"
-            else if (isFa) "فصل: ${dayInfo.seasonPersian} ${dayInfo.seasonEmoji}" else "Season: ${dayInfo.seasonPersian} ${dayInfo.seasonEmoji}"
-        } else null
+        val otherTitles = dayInfo.events.filter { !it.isHoliday }.map { it.title }.distinct()
 
         val bigText = android.text.SpannableStringBuilder(datesBlock).apply {
-            if (holidayTitles.isNotEmpty()) {
-                val colorLong = context.applicationContext
-                    .getSharedPreferences("app_calendar_prefs", Context.MODE_PRIVATE)
-                    .getLong("holiday_color_long", 0xFF8B5CF6L)
-                holidayTitles.forEach { t ->
-                    append("\n")
-                    val start = length
-                    append(if (isFa) "تعطیلی: $t" else "Holiday: $t")
-                    setSpan(
-                        android.text.style.ForegroundColorSpan(colorLong.toInt()),
-                        start, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                }
-            } else {
+            val colorLong = context.applicationContext
+                .getSharedPreferences("app_calendar_prefs", Context.MODE_PRIVATE)
+                .getLong("holiday_color_long", 0xFF8B5CF6L)
+            // Official holidays: in the chosen holiday colour
+            holidayTitles.forEach { t ->
                 append("\n")
-                append(otherLine)
+                val start = length
+                append(t)
+                setSpan(
+                    android.text.style.ForegroundColorSpan(colorLong.toInt()),
+                    start, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            // Other occasions: normal colour
+            otherTitles.forEach { t ->
+                append("\n")
+                append(t)
+            }
+            if (holidayTitles.isEmpty() && otherTitles.isEmpty()) {
+                append("\n")
+                append(if (isFa) "فصل: ${dayInfo.seasonPersian} ${dayInfo.seasonEmoji}" else "Season: ${dayInfo.seasonPersian} ${dayInfo.seasonEmoji}")
             }
         }
 
