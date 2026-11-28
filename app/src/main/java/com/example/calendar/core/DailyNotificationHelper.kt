@@ -158,7 +158,7 @@ object DailyNotificationHelper {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(dayIconCompat)
             .setContentTitle(title)
-            .setContentText(secDateStr)
+            .setContentText(datesBlock)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
             .setContentIntent(pendingIntent)
             .setOngoing(true) // Pinned and persistent (cannot be swiped away)
